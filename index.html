@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Public demo of an AI usage dashboard. All plans, prices, and usage figures are fictional sample data.">
+  <meta name="theme-color" content="#111827">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>AI Usage Dashboard (Demo)</title>
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="eyebrow">Demo · Sample data</div>
+      <h1>AI Usage Dashboard</h1>
+    </div>
+    <div class="top-actions">
+      <span id="updatedAt" class="topbar-updated muted"></span>
+      <button id="resetSampleBtn" class="sync-btn" type="button" title="架空のサンプルデータに戻します">サンプルリセット</button>
+      <button id="refreshBtn" class="ghost" type="button" aria-label="表示を更新" title="表示を更新">↻</button>
+      <button id="addServiceBtn" class="ghost" type="button">＋ 追加</button>
+      <button id="installBtn" class="ghost hidden" type="button">ホーム画面</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="demo-banner" aria-label="Demo notice">
+      <div class="demo-banner-kicker">Demo · fictional sample data</div>
+      <p lang="en">This page is a public portfolio demo. Every plan, price, date, payment label, and usage figure is invented. Nothing is loaded from an account, and the page does not call a backend.</p>
+      <p class="demo-banner-ja" lang="ja">公開用デモです。プラン名・金額・更新日・支払い表示・使用率はすべて架空のサンプルです。ログインはなく、外部サービスへは通信しません。</p>
+    </section>
+
+    <div id="app">
+      <section id="summary" class="summary-grid" aria-label="サンプル集計"></section>
+      <section id="alerts" class="alerts" aria-live="polite"></section>
+
+      <section class="dashboard-section">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Resource balance</div>
+            <h2>残量メーター</h2>
+            <p class="muted">残りの利用枠を表示します。数字は「残量」です。カードを長押しすると並べ替えできます。</p>
+          </div>
+          <div class="section-actions">
+            <button id="resetOrderBtn" class="ghost reset-order-btn" type="button" title="表示順を初期状態に戻します">順序リセット</button>
+          </div>
+        </div>
+        <section id="usageOverview" class="usage-overview"></section>
+      </section>
+
+      <section class="dashboard-section">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Services and plans</div>
+            <h2>契約・利用ステータス</h2>
+            <p class="muted">架空のプラン名・料金・更新日の見本です。編集はこのブラウザの表示上だけで、再読み込みすると消えます。</p>
+          </div>
+        </div>
+        <section id="services" class="services"></section>
+      </section>
+
+      <section class="dashboard-section compact-section">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Sample connectors</div>
+            <h2>取得ステータス（模擬）</h2>
+            <p class="muted">接続状態の見た目だけを再現しています。アカウントの取得や同期は行いません。</p>
+          </div>
+        </div>
+        <section id="syncStatus" class="sync-grid"></section>
+      </section>
+    </div>
+
+    <footer class="demo-footer">
+      <div lang="en">Portfolio demo by Shimpei Fukasawa (KotobayaJP). All figures are fictional sample data.</div>
+      <div lang="ja">作者: Shimpei Fukasawa（KotobayaJP）。表示中の数値はサンプルです。</div>
+    </footer>
+  </main>
+
+  <dialog id="serviceDialog">
+    <form id="serviceForm" method="dialog" class="dialog-card" autocomplete="off">
+      <div class="dialog-head"><h2 id="serviceDialogTitle">サービス</h2><button type="button" class="icon-btn" data-close="serviceDialog" aria-label="閉じる">×</button></div>
+      <input id="serviceId" type="hidden">
+      <div class="form-grid">
+        <label>サービス名<input id="serviceName" required autocomplete="off"></label>
+        <label>プラン<input id="servicePlan" autocomplete="off"></label>
+        <label>カテゴリ<select id="serviceCategory"><option value="ai">AI</option><option value="development">開発</option><option value="design">デザイン</option><option value="music">音楽</option><option value="other">その他</option></select></label>
+        <label>金額<input id="serviceAmount" inputmode="decimal" type="number" min="0" step="0.01" autocomplete="off"></label>
+        <label>通貨<select id="serviceCurrency"><option>USD</option><option>JPY</option><option>EUR</option></select></label>
+        <label>課金周期<select id="serviceCycle"><option value="none">なし</option><option value="monthly">月額</option><option value="yearly">年額</option><option value="weekly">週額</option></select></label>
+        <label>次回課金日<input id="serviceBillingDate" type="date"></label>
+        <label>次回請求額<input id="serviceNextBillingAmount" inputmode="decimal" type="number" min="0" step="0.01" autocomplete="off"></label>
+        <label>支払い方法<input id="servicePaymentMethod" autocomplete="off" placeholder="サンプルカード ···· 0000"></label>
+        <label class="wide">メモ<textarea id="serviceNote" rows="2"></textarea></label>
+        <label class="check wide"><input id="serviceActive" type="checkbox" checked> 有効</label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="danger ghost hidden" id="deleteServiceBtn">削除</button><span></span><button type="button" class="ghost" data-close="serviceDialog">キャンセル</button><button class="primary" value="save">保存</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="metricDialog">
+    <form id="metricForm" method="dialog" class="dialog-card" autocomplete="off">
+      <div class="dialog-head"><h2>使用量を編集</h2><button type="button" class="icon-btn" data-close="metricDialog" aria-label="閉じる">×</button></div>
+      <input id="metricId" type="hidden"><input id="metricServiceId" type="hidden">
+      <div class="form-grid">
+        <label class="wide">項目名<input id="metricLabel" required autocomplete="off"></label>
+        <label>使用率 %<input id="metricUsage" type="number" min="0" max="100" step="1" required></label>
+        <label>リセット周期<select id="metricCycle"><option value="rolling">短時間</option><option value="daily">日</option><option value="weekly">週</option><option value="monthly">月</option><option value="custom">その他</option></select></label>
+        <label>リセット日<input id="metricResetDate" type="date"></label>
+        <label class="wide">メモ<textarea id="metricNote" rows="2"></textarea></label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="danger ghost hidden" id="deleteMetricBtn">削除</button><span></span><button type="button" class="ghost" data-close="metricDialog">キャンセル</button><button class="primary" value="save">保存</button></div>
+    </form>
+  </dialog>
+
+  <div id="detailSheetBackdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
+  <aside id="detailSheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-drag-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div class="sheet-title-group">
+        <span id="sheetServiceBadge" class="sheet-badge">SAMPLE</span>
+        <h3 id="sheetTitle" class="sheet-title">利用枠詳細</h3>
+        <span id="sheetPlanTag" class="sheet-plan">プラン</span>
+      </div>
+      <button id="sheetCloseBtn" class="sheet-close-btn" type="button" aria-label="閉じる">✕</button>
+    </div>
+    <div class="sheet-content" id="sheetContent"></div>
+  </aside>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

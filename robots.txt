@@ -1,0 +1,3 @@
+# Public portfolio demo. The page contains fictional sample data only.
+User-agent: *
+Allow: /

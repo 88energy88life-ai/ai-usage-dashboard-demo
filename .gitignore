@@ -1,0 +1,14 @@
+node_modules/
+.wrangler/
+.mf/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.pem
+*.key
+*.cert
+.DS_Store
+Thumbs.db
+npm-debug.log*
+*.log

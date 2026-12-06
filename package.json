@@ -1,0 +1,15 @@
+{
+  "name": "ai-usage-dashboard-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Public demo of an AI usage dashboard. Fictional sample data only. No backend and no secrets.",
+  "type": "module",
+  "author": "Shimpei Fukasawa (KotobayaJP)",
+  "license": "MIT",
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "dev": "python3 -m http.server 4173",
+    "check": "node --check app.js && node --check quota.js && node --check sample-data.js && node --check sw.js",
+    "test": "node --test test/sample.test.mjs"
+  }
+}
